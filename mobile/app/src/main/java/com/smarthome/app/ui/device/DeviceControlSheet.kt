@@ -14,6 +14,7 @@ fun DeviceControlSheet(device: Device, floorId: String, onDismiss: () -> Unit) {
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState()) {
         when (device.type) {
             DeviceType.OUTLET -> OutletControl(device, floorId)
+            DeviceType.MULTISWITCH -> MultiSwitchControl(device, floorId)
             else -> Text("Unsupported device type: ${device.type}")
         }
     }
