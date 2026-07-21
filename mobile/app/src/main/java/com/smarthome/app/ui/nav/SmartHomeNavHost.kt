@@ -2,12 +2,18 @@ package com.smarthome.app.ui.nav
 
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.smarthome.app.data.dto.Device
 import com.smarthome.app.ui.auth.LoginScreen
 import com.smarthome.app.ui.dashboard.DashboardScreen
+import com.smarthome.app.ui.device.DeviceControlSheet
 
 @Composable
 fun SmartHomeNavHost(navController: NavHostController = rememberNavController()) {
@@ -20,11 +26,22 @@ fun SmartHomeNavHost(navController: NavHostController = rememberNavController())
             })
         }
         composable("dashboard") {
+            var selectedDevice by remember { mutableStateOf<Device?>(null) }
+            var selectedFloorId by remember { mutableStateOf("") }
+
             DashboardScreen(
-                onDeviceClick = { /* wired in Task 6 */ },
+                onDeviceClick = { device -> selectedDevice = device },
                 onReportsClick = { navController.navigate("reports") },
-                onFloorSelected = { /* wired in Task 6, once the control sheet needs it */ }
+                onFloorSelected = { floorId -> selectedFloorId = floorId }
             )
+
+            selectedDevice?.let { device ->
+                DeviceControlSheet(
+                    device = device,
+                    floorId = selectedFloorId,
+                    onDismiss = { selectedDevice = null }
+                )
+            }
         }
         composable("reports") { Text("Reports") }
     }
