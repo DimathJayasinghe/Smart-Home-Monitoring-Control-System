@@ -2,7 +2,6 @@ package com.smarthome.app.ui.device
 
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import com.smarthome.app.data.dto.Device
@@ -16,7 +15,7 @@ fun DeviceControlSheet(device: Device, floorId: String, onDismiss: () -> Unit) {
             DeviceType.OUTLET -> OutletControl(device, floorId)
             DeviceType.MULTISWITCH -> MultiSwitchControl(device, floorId)
             DeviceType.SAFETY -> SafetyControl(device, floorId)
-            else -> Text("Unsupported device type: ${device.type}")
+            DeviceType.CAMERA -> CameraControl(device)
         }
     }
 }
