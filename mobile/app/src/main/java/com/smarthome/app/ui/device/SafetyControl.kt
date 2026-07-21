@@ -23,6 +23,7 @@ import kotlinx.coroutines.launch
 fun SafetyControl(device: Device, floorId: String) {
     val scope = rememberCoroutineScope()
     var elapsedSec by remember(device.id) { mutableStateOf(0L) }
+    var checked by remember(device.id) { mutableStateOf(device.status == DeviceStatus.ON) }
 
     LaunchedEffect(device.turnedOnAt) {
         val startedAt = device.turnedOnAt ?: return@LaunchedEffect
@@ -39,8 +40,9 @@ fun SafetyControl(device: Device, floorId: String) {
             Text("Elapsed: ${elapsedSec}s (server auto-cutoff enforces the limit)")
         }
         Switch(
-            checked = device.status == DeviceStatus.ON,
+            checked = checked,
             onCheckedChange = { newValue ->
+                checked = newValue
                 scope.launch { FirestoreRepository.toggleSafetyDevice(floorId, device.id, newValue) }
             }
         )
