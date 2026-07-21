@@ -1,6 +1,5 @@
 package com.smarthome.app.ui.nav
 
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -14,6 +13,7 @@ import com.smarthome.app.data.dto.Device
 import com.smarthome.app.ui.auth.LoginScreen
 import com.smarthome.app.ui.dashboard.DashboardScreen
 import com.smarthome.app.ui.device.DeviceControlSheet
+import com.smarthome.app.ui.reports.ReportsScreen
 
 @Composable
 fun SmartHomeNavHost(navController: NavHostController = rememberNavController()) {
@@ -43,6 +43,6 @@ fun SmartHomeNavHost(navController: NavHostController = rememberNavController())
                 )
             }
         }
-        composable("reports") { Text("Reports") }
+        composable("reports") { ReportsScreen() }
     }
 }
