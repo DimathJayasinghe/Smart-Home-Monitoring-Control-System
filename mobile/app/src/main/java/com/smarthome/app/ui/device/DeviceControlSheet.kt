@@ -15,6 +15,7 @@ fun DeviceControlSheet(device: Device, floorId: String, onDismiss: () -> Unit) {
         when (device.type) {
             DeviceType.OUTLET -> OutletControl(device, floorId)
             DeviceType.MULTISWITCH -> MultiSwitchControl(device, floorId)
+            DeviceType.SAFETY -> SafetyControl(device, floorId)
             else -> Text("Unsupported device type: ${device.type}")
         }
     }
