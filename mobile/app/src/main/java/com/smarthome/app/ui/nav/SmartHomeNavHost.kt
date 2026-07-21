@@ -7,6 +7,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.smarthome.app.ui.auth.LoginScreen
+import com.smarthome.app.ui.dashboard.DashboardScreen
 
 @Composable
 fun SmartHomeNavHost(navController: NavHostController = rememberNavController()) {
@@ -18,7 +19,13 @@ fun SmartHomeNavHost(navController: NavHostController = rememberNavController())
                 }
             })
         }
-        composable("dashboard") { Text("Dashboard") }
+        composable("dashboard") {
+            DashboardScreen(
+                onDeviceClick = { /* wired in Task 6 */ },
+                onReportsClick = { navController.navigate("reports") },
+                onFloorSelected = { /* wired in Task 6, once the control sheet needs it */ }
+            )
+        }
         composable("reports") { Text("Reports") }
     }
 }
