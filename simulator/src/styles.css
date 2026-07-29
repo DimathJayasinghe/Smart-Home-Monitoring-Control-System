@@ -88,6 +88,9 @@ body {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 24px;
+  /* Grid items stretch to the row's tallest card by default, which blows
+     up the shadow layer (inset: 0) on every shorter card in that row. */
+  align-items: start;
 }
 
 .device-card {

@@ -8,11 +8,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -21,20 +16,13 @@ import coil.compose.AsyncImage
 import com.smarthome.app.data.dto.Device
 import com.smarthome.app.theme.Ink
 import com.smarthome.app.theme.MonoFont
-import kotlinx.coroutines.delay
 
+// Snapshot index lives in Firestore (the simulator "hardware" cycles it) —
+// this composable just renders whatever the current index is, reactively,
+// so the mobile feed always matches the web simulator's feed. No local
+// timer here: two independent clocks would drift and desync the two UIs.
 @Composable
 fun CameraControl(device: Device) {
-    var index by remember(device.id) { mutableIntStateOf(0) }
-
-    LaunchedEffect(device.id, device.snapshotUrls) {
-        if (device.snapshotUrls.isEmpty()) return@LaunchedEffect
-        while (true) {
-            delay(5000)
-            index = (index + 1) % device.snapshotUrls.size
-        }
-    }
-
     Column(
         modifier = Modifier.fillMaxWidth().padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -43,6 +31,7 @@ fun CameraControl(device: Device) {
         if (device.snapshotUrls.isEmpty()) {
             Text("NO SNAPSHOTS CONFIGURED", fontFamily = MonoFont, fontWeight = FontWeight.Bold)
         } else {
+            val index = device.currentSnapshotIndex.coerceIn(0, device.snapshotUrls.lastIndex)
             AsyncImage(
                 model = device.snapshotUrls[index],
                 contentDescription = "${device.name} snapshot",
