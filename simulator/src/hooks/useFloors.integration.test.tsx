@@ -4,7 +4,6 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { doc, setDoc, deleteDoc } from 'firebase/firestore';
 import { db } from '../firebase';
 import { useFloors } from './useFloors';
-import { ensureSignedIn } from '../testUtils/ensureSignedIn';
 
 function FloorsList() {
   const { floors, loading } = useFloors();
@@ -20,7 +19,6 @@ function FloorsList() {
 
 describe('useFloors', () => {
   beforeAll(async () => {
-    await ensureSignedIn();
     await setDoc(doc(db, 'households/demo-household/floors/floor-2'), {
       name: 'Second Floor', gridRows: 8, gridCols: 8, backgroundImageUrl: '', order: 1,
     });

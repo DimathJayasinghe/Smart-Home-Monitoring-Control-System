@@ -3,7 +3,6 @@ import {
   initializeTestEnvironment,
   RulesTestEnvironment,
   assertSucceeds,
-  assertFails,
 } from '@firebase/rules-unit-testing';
 import * as fs from 'fs';
 
@@ -28,39 +27,27 @@ afterEach(async () => {
   await testEnv.clearFirestore();
 });
 
+// No auth in this project (single-household demo, no login/signup) — rules
+// just need to allow the app and simulator through without a token.
 describe('firestore.rules', () => {
-  it('denies reads to an unauthenticated client', async () => {
+  it('allows reads to an unauthenticated client', async () => {
     const unauthedDb = testEnv.unauthenticatedContext().firestore();
-    await assertFails(
+    await assertSucceeds(
       unauthedDb.doc('households/demo-household/floors/floor-1').get()
     );
   });
 
-  it('allows reads to an authenticated client', async () => {
-    const authedDb = testEnv.authenticatedContext('user-1').firestore();
-    await assertSucceeds(
-      authedDb.doc('households/demo-household/floors/floor-1').get()
-    );
-  });
-
-  it('denies writes to an unauthenticated client', async () => {
+  it('allows writes to an unauthenticated client', async () => {
     const unauthedDb = testEnv.unauthenticatedContext().firestore();
-    await assertFails(
-      unauthedDb.doc('households/demo-household/floors/floor-1').set({ name: 'Hacked' })
+    await assertSucceeds(
+      unauthedDb.doc('households/demo-household/floors/floor-1').set({ name: 'Ground Floor' })
     );
   });
 
-  it('allows writes to an authenticated client', async () => {
-    const authedDb = testEnv.authenticatedContext('user-1').firestore();
+  it('allows an unauthenticated client to read the household document itself', async () => {
+    const unauthedDb = testEnv.unauthenticatedContext().firestore();
     await assertSucceeds(
-      authedDb.doc('households/demo-household/floors/floor-1').set({ name: 'Ground Floor' })
-    );
-  });
-
-  it('allows an authenticated client to read the household document itself', async () => {
-    const authedDb = testEnv.authenticatedContext('user-1').firestore();
-    await assertSucceeds(
-      authedDb.doc('households/demo-household').get()
+      unauthedDb.doc('households/demo-household').get()
     );
   });
 });

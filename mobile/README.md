@@ -19,8 +19,9 @@ System — reads and writes the same Firestore schema as `functions/` and
 ./gradlew assembleRelease   # connects to the real smart-home-mad-project — the APK deliverable
 ```
 
-Debug builds require `firebase emulators:start --only firestore,auth` running from
-the repo root first (see root `firebase.json`).
+Debug builds require `firebase emulators:start --only firestore` running from
+the repo root first (see root `firebase.json`). No login/signup in this app — it
+connects straight to Firestore (`firestore.rules` allows all reads/writes).
 
 ## Tests
 
@@ -36,5 +37,6 @@ the repo root first (see root `firebase.json`).
 - The full "safety cutoff triggers a push" chain additionally requires `functions/`
   to be deployed to the real project (`firebase deploy --only functions`), which is
   outside this app's scope.
-- Camera snapshot cycling is a client-side visual simulation only (static images), per
-  the project's architecture design — no live video feed.
+- Camera "feed" is a rotating set of static images (no live video). The web
+  simulator owns the rotation (writes `currentSnapshotIndex` to Firestore on a
+  timer); this app just displays whichever index is current, live.

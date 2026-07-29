@@ -6,7 +6,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.tasks.await
 import org.junit.Assert.assertEquals
-import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.util.UUID
@@ -16,18 +15,6 @@ class FirestoreRepositoryConnectedTest {
 
     private val floorId = "mobile-test-floor-${UUID.randomUUID()}"
     private val deviceId = "mobile-test-outlet"
-
-    @Before
-    fun signIn() {
-        runBlocking {
-            try {
-                FirebaseModule.auth.createUserWithEmailAndPassword("mobile-test@example.com", "test-password-123").await()
-            } catch (_: Exception) {
-                // already exists from a prior run against the same emulator instance
-            }
-            FirebaseModule.auth.signInWithEmailAndPassword("mobile-test@example.com", "test-password-123").await()
-        }
-    }
 
     @Test
     fun toggleDevice_reflectsThroughTheListenerFlow() {

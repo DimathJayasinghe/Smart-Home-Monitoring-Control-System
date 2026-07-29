@@ -1,8 +1,6 @@
 package com.smarthome.app.data
 
 import com.google.firebase.Firebase
-import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.auth.auth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.firestore
 import com.google.firebase.messaging.FirebaseMessaging
@@ -17,14 +15,6 @@ object FirebaseModule {
         Firebase.firestore.apply {
             if (BuildConfig.USE_EMULATOR) {
                 useEmulator("10.0.2.2", 8080)
-            }
-        }
-    }
-
-    val auth: FirebaseAuth by lazy {
-        Firebase.auth.apply {
-            if (BuildConfig.USE_EMULATOR) {
-                useEmulator("10.0.2.2", 9099)
             }
         }
     }

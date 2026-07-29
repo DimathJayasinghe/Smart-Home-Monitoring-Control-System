@@ -4,7 +4,6 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { doc, setDoc, deleteDoc } from 'firebase/firestore';
 import { db } from '../firebase';
 import { useDevices } from './useDevices';
-import { ensureSignedIn } from '../testUtils/ensureSignedIn';
 
 function DevicesList({ floorId }: { floorId: string | null }) {
   const { devices, loading } = useDevices(floorId);
@@ -20,7 +19,6 @@ function DevicesList({ floorId }: { floorId: string | null }) {
 
 describe('useDevices', () => {
   beforeAll(async () => {
-    await ensureSignedIn();
     await setDoc(doc(db, 'households/demo-household/floors/floor-x/devices/dev-1'), {
       type: 'outlet', name: 'Test Device 1', row: 0, col: 0, status: 'OFF',
     });

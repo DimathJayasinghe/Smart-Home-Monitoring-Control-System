@@ -5,7 +5,6 @@ import userEvent from '@testing-library/user-event';
 import { doc, setDoc, deleteDoc } from 'firebase/firestore';
 import { db } from '../firebase';
 import { FirestoreProvider, useFirestoreContext } from './FirestoreContext';
-import { ensureSignedIn } from '../testUtils/ensureSignedIn';
 
 function Consumer() {
   const { floors, selectedFloorId, setSelectedFloorId, devices } = useFirestoreContext();
@@ -30,7 +29,6 @@ function Consumer() {
 
 describe('FirestoreProvider', () => {
   beforeAll(async () => {
-    await ensureSignedIn();
     await setDoc(doc(db, 'households/demo-household/floors/ctx-floor-1'), {
       name: 'Ctx Floor One', gridRows: 8, gridCols: 8, backgroundImageUrl: '', order: 0,
     });

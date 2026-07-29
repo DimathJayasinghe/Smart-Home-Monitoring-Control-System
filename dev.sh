@@ -23,14 +23,14 @@ trap cleanup EXIT INT TERM
 echo "==> Building functions"
 (cd "$ROOT/functions" && npm run build --silent)
 
-echo "==> Starting Firebase emulators (firestore, auth, functions, ui)"
-"$FIREBASE" emulators:start --project smart-home-mad-project --only firestore,auth,functions &
+echo "==> Starting Firebase emulators (firestore, functions, ui)"
+"$FIREBASE" emulators:start --project smart-home-mad-project --only firestore,functions &
 PIDS+=($!)
 
-echo "==> Waiting for Firestore + Auth emulators"
-until curl -s -o /dev/null "http://localhost:8080" && curl -s -o /dev/null "http://localhost:9099"; do sleep 1; done
+echo "==> Waiting for Firestore emulator"
+until curl -s -o /dev/null "http://localhost:8080"; do sleep 1; done
 
-echo "==> Seeding demo data + demo login (demo@smart-home-mad-project.local / demopassword123)"
+echo "==> Seeding demo data"
 (cd "$ROOT" && npm run seed --silent)
 
 echo "==> Starting web simulator (http://localhost:5173)"
@@ -62,6 +62,6 @@ if [ -x "$ADB" ] && "$ADB" devices | grep -qw device; then
 fi
 
 echo ""
-echo "All up. Firestore/Auth/Functions UI: http://localhost:4000  Web: http://localhost:5173"
+echo "All up. Firestore/Functions UI: http://localhost:4000  Web: http://localhost:5173"
 echo "Press Ctrl+C to stop."
 wait
