@@ -2,6 +2,7 @@
   "name": "smart-home-mini-project",
   "private": true,
   "scripts": {
+    "dev": "./dev.sh",
     "test:rules": "firebase emulators:exec --only firestore,auth 'jest --config jest.rules.config.js --testPathPattern=rules.test'",
     "test:smoke": "firebase emulators:exec --only firestore,auth 'jest --config jest.rules.config.js --testPathPattern=emulator-smoke'",
     "seed": "ts-node scripts/seed.ts"

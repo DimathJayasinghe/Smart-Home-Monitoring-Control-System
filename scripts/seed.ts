@@ -1,12 +1,31 @@
 import * as admin from 'firebase-admin';
 
 process.env.FIRESTORE_EMULATOR_HOST = process.env.FIRESTORE_EMULATOR_HOST ?? 'localhost:8080';
+process.env.FIREBASE_AUTH_EMULATOR_HOST = process.env.FIREBASE_AUTH_EMULATOR_HOST ?? 'localhost:9099';
 admin.initializeApp({ projectId: 'smart-home-mad-project' });
 
 const db = admin.firestore();
 const HOUSEHOLD_ID = 'demo-household';
 
+const DEMO_EMAIL = 'demo@smart-home-mad-project.local';
+const DEMO_PASSWORD = 'demopassword123';
+
+async function ensureDemoUser() {
+  try {
+    await admin.auth().createUser({ email: DEMO_EMAIL, password: DEMO_PASSWORD });
+    console.log(`Demo user created: ${DEMO_EMAIL} / ${DEMO_PASSWORD}`);
+  } catch (err) {
+    if ((err as { code?: string }).code === 'auth/email-already-exists') {
+      console.log(`Demo user already exists: ${DEMO_EMAIL} / ${DEMO_PASSWORD}`);
+    } else {
+      throw err;
+    }
+  }
+}
+
 async function seed() {
+  await ensureDemoUser();
+
   const householdRef = db.collection('households').doc(HOUSEHOLD_ID);
   await householdRef.set({ name: 'Demo Household' });
 
