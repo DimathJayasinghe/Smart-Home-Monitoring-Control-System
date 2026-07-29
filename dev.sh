@@ -5,7 +5,9 @@ set -e
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 FIREBASE="$ROOT/simulator/node_modules/.bin/firebase"
-ADB="${ANDROID_SDK_ROOT:-$HOME/Android/Sdk}/platform-tools/adb"
+SDK="${ANDROID_SDK_ROOT:-$HOME/Android/Sdk}"
+ADB="$SDK/platform-tools/adb"
+EMULATOR="$SDK/emulator/emulator"
 
 PIDS=()
 cleanup() {
@@ -36,12 +38,27 @@ echo "==> Starting web simulator (http://localhost:5173)"
 PIDS+=($!)
 
 if [ -x "$ADB" ] && "$ADB" devices | grep -qw device; then
-  echo "==> Installing + launching mobile debug app on connected device/emulator"
+  echo "==> Android device/emulator already connected"
+elif [ -x "$EMULATOR" ]; then
+  AVD="$("$EMULATOR" -list-avds | head -n1)"
+  if [ -n "$AVD" ]; then
+    echo "==> Booting Android emulator ($AVD)"
+    "$EMULATOR" -avd "$AVD" -netdelay none -netspeed full >/dev/null 2>&1 &
+    PIDS+=($!)
+    echo "==> Waiting for emulator to boot (can take a minute)"
+    "$ADB" wait-for-device
+    until [ "$("$ADB" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; do sleep 2; done
+  else
+    echo "==> No AVD found (create one in Android Studio), skipping mobile install"
+  fi
+else
+  echo "==> Android SDK emulator not found at $EMULATOR, skipping mobile install"
+fi
+
+if [ -x "$ADB" ] && "$ADB" devices | grep -qw device; then
+  echo "==> Installing + launching mobile debug app"
   (cd "$ROOT/mobile" && ./gradlew -q installDebug) || echo "mobile install failed, skipping"
   "$ADB" shell am start -n com.smarthome.app/.MainActivity >/dev/null 2>&1 || true
-else
-  echo "==> No Android device/emulator detected, skipping mobile install"
-  echo "    (start one, then: cd mobile && ./gradlew installDebug)"
 fi
 
 echo ""
