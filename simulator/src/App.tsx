@@ -7,9 +7,16 @@ export default function App() {
   return (
     <LoginScreen>
       <FirestoreProvider>
-        <h1>Smart Home Hardware Simulator</h1>
-        <FloorTabs />
-        <DeviceList />
+        <div className="app-shell">
+          <header className="topbar">
+            <h1>Smart Home Simulator</h1>
+            <span className="topbar-subtitle">HARDWARE CONSOLE</span>
+          </header>
+          <main className="main">
+            <FloorTabs />
+            <DeviceList />
+          </main>
+        </div>
       </FirestoreProvider>
     </LoginScreen>
   );

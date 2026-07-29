@@ -7,7 +7,7 @@ export function DeviceList() {
   if (!selectedFloorId) return null;
 
   return (
-    <div>
+    <div className="device-list">
       {devices.map((device) => (
         <DeviceCard key={device.id} floorId={selectedFloorId} device={device} />
       ))}

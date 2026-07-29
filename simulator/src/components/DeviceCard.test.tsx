@@ -17,7 +17,7 @@ describe('DeviceCard', () => {
   it('renders the device name and current status', () => {
     render(<DeviceCard floorId="floor-1" device={outlet} />);
     expect(screen.getByText('TV Outlet')).toBeInTheDocument();
-    expect(screen.getByText('OFF', { selector: 'p' })).toBeInTheDocument();
+    expect(screen.getByText('OFF', { selector: 'span.status-badge' })).toBeInTheDocument();
   });
 
   it('calls updateDeviceStatus with ON when the ON button is clicked', async () => {

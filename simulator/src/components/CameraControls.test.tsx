@@ -1,6 +1,5 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { CameraControls } from './CameraControls';
 import * as deviceWrites from '../lib/deviceWrites';
 import type { Device } from '../types';
@@ -9,7 +8,13 @@ vi.mock('../lib/deviceWrites');
 
 describe('CameraControls', () => {
   beforeEach(() => {
+    vi.clearAllMocks();
     vi.mocked(deviceWrites.cycleSnapshot).mockResolvedValue(undefined);
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   const device: Device = {
@@ -28,10 +33,25 @@ describe('CameraControls', () => {
     expect(screen.getByRole('img')).toHaveAttribute('src', 'b.jpg');
   });
 
-  it('calls cycleSnapshot with the current index and total when clicked', async () => {
-    const user = userEvent.setup();
+  it('automatically cycles to the next snapshot after the interval elapses', () => {
     render(<CameraControls floorId="floor-1" device={device} />);
-    await user.click(screen.getByRole('button', { name: /cycle snapshot/i }));
+    expect(deviceWrites.cycleSnapshot).not.toHaveBeenCalled();
+
+    vi.advanceTimersByTime(4000);
+
     expect(deviceWrites.cycleSnapshot).toHaveBeenCalledWith('floor-1', 'cam-1', 1, 3);
+  });
+
+  it('does not schedule a cycle for a single-snapshot camera', () => {
+    render(
+      <CameraControls
+        floorId="floor-1"
+        device={{ ...device, snapshotUrls: ['a.jpg'], currentSnapshotIndex: 0 }}
+      />
+    );
+
+    vi.advanceTimersByTime(10000);
+
+    expect(deviceWrites.cycleSnapshot).not.toHaveBeenCalled();
   });
 });

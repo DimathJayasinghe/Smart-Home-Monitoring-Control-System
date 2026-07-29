@@ -4,10 +4,11 @@ export function FloorTabs() {
   const { floors, selectedFloorId, setSelectedFloorId } = useFirestoreContext();
 
   return (
-    <div>
+    <div className="tabs">
       {floors.map((floor) => (
         <button
           key={floor.id}
+          className="tab"
           onClick={() => setSelectedFloorId(floor.id)}
           aria-pressed={floor.id === selectedFloorId}
         >

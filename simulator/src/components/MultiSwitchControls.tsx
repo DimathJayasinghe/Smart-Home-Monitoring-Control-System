@@ -7,10 +7,17 @@ export function MultiSwitchControls({ floorId, device }: { floorId: string; devi
   return (
     <div>
       {device.switches.map((sw) => (
-        <div key={sw.id}>
+        <div key={sw.id} className="switch-row">
           <span>{sw.label}</span>
-          <span>{sw.status}</span>
-          <button onClick={() => toggleSwitch(floorId, device.id, device.switches!, sw.id)}>{sw.label} toggle</button>
+          <span>
+            <span className="switch-status">{sw.status}</span>
+            <button
+              aria-label={`${sw.label} toggle`}
+              onClick={() => toggleSwitch(floorId, device.id, device.switches!, sw.id)}
+            >
+              Toggle
+            </button>
+          </span>
         </div>
       ))}
     </div>
