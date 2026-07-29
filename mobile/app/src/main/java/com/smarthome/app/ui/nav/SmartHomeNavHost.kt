@@ -10,21 +10,13 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.smarthome.app.data.dto.Device
-import com.smarthome.app.ui.auth.LoginScreen
 import com.smarthome.app.ui.dashboard.DashboardScreen
 import com.smarthome.app.ui.device.DeviceControlSheet
 import com.smarthome.app.ui.reports.ReportsScreen
 
 @Composable
 fun SmartHomeNavHost(navController: NavHostController = rememberNavController()) {
-    NavHost(navController = navController, startDestination = "login") {
-        composable("login") {
-            LoginScreen(onLoginSuccess = {
-                navController.navigate("dashboard") {
-                    popUpTo("login") { inclusive = true }
-                }
-            })
-        }
+    NavHost(navController = navController, startDestination = "dashboard") {
         composable("dashboard") {
             var selectedDevice by remember { mutableStateOf<Device?>(null) }
             var selectedFloorId by remember { mutableStateOf("") }
