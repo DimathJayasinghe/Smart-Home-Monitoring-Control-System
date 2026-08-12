@@ -29,14 +29,18 @@ import kotlinx.coroutines.launch
 @Composable
 fun MultiSwitchControl(device: Device, floorId: String) {
     val scope = rememberCoroutineScope()
-    var switches by remember(device.id) { mutableStateOf(device.switches) }
+    var pendingSwitchId by remember(device.id) { mutableStateOf<String?>(null) }
+    var errorMessage by remember(device.id) { mutableStateOf<String?>(null) }
 
     Column(
         modifier = Modifier.fillMaxWidth().padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Text(device.name.uppercase(), fontWeight = FontWeight.Black, fontSize = 22.sp)
-        switches.forEach { sw ->
+        errorMessage?.let {
+            Text(it, fontWeight = FontWeight.Bold, color = com.smarthome.app.theme.StatusError)
+        }
+        device.switches.forEach { sw ->
             Row(
                 modifier = Modifier.fillMaxWidth().border(1.dp, Ink).padding(12.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -46,16 +50,23 @@ fun MultiSwitchControl(device: Device, floorId: String) {
                 BrutalToggle(
                     checked = sw.status == DeviceStatus.ON,
                     onColor = StatusOn,
-                    onCheckedChange = { newValue ->
+                    enabled = pendingSwitchId == null,
+                    onCheckedChange = switchChange@ { newValue ->
                         val newStatus = if (newValue) DeviceStatus.ON else DeviceStatus.OFF
-                        val currentSwitches = switches
-                        switches = currentSwitches.map {
-                            if (it.id == sw.id) it.copy(status = newStatus) else it
-                        }
+                        if (pendingSwitchId != null || newStatus == sw.status) return@switchChange
+
+                        pendingSwitchId = sw.id
+                        errorMessage = null
                         scope.launch {
-                            FirestoreRepository.setSwitch(
-                                floorId, device.id, currentSwitches, sw.id, newStatus
-                            )
+                            try {
+                                FirestoreRepository.setSwitch(
+                                    floorId, device.id, device.switches, sw.id, newStatus
+                                )
+                            } catch (error: Exception) {
+                                errorMessage = "UPDATE FAILED: ${error.message ?: "unknown error"}"
+                            } finally {
+                                pendingSwitchId = null
+                            }
                         }
                     }
                 )

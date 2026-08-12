@@ -19,7 +19,7 @@ export function computeCutoffs(devices: Device[], nowMs: number): CutoffResult[]
     if (device.turnedOnAt == null || device.maxOnDurationSec == null) continue;
 
     const elapsedSec = (nowMs - device.turnedOnAt) / 1000;
-    if (elapsedSec <= device.maxOnDurationSec) continue;
+    if (elapsedSec < device.maxOnDurationSec) continue;
 
     const updatedDevice: Device = { ...device, status: 'OFF', turnedOnAt: null };
 

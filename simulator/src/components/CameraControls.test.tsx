@@ -42,6 +42,17 @@ describe('CameraControls', () => {
     expect(deviceWrites.cycleSnapshot).toHaveBeenCalledWith('floor-1', 'cam-1', 1, 3);
   });
 
+  it('does not render or cycle a live feed while the camera is off', () => {
+    render(<CameraControls floorId="floor-1" device={{ ...device, status: 'OFF' }} />);
+
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
+    expect(screen.getByText('CAMERA OFF')).toBeInTheDocument();
+
+    vi.advanceTimersByTime(10000);
+
+    expect(deviceWrites.cycleSnapshot).not.toHaveBeenCalled();
+  });
+
   it('does not schedule a cycle for a single-snapshot camera', () => {
     render(
       <CameraControls

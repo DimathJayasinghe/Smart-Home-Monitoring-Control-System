@@ -3,6 +3,7 @@ import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { Device, UsageLog } from './types';
 
 const HOUSEHOLD_ID = 'demo-household';
+const SCHEDULE_TIME_ZONE = 'Asia/Colombo';
 
 export interface ScheduleAction {
   device: Device;
@@ -53,11 +54,17 @@ export function computeScheduleActions(devices: Device[], nowHHMM: string): Sche
   return actions;
 }
 
-function currentHHMM(): string {
-  const now = new Date();
-  const h = String(now.getHours()).padStart(2, '0');
-  const m = String(now.getMinutes()).padStart(2, '0');
-  return `${h}:${m}`;
+export function currentHHMM(date = new Date(), timeZone = SCHEDULE_TIME_ZONE): string {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone,
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(date);
+
+  const hour = parts.find((part) => part.type === 'hour')?.value ?? '00';
+  const minute = parts.find((part) => part.type === 'minute')?.value ?? '00';
+  return `${hour}:${minute}`;
 }
 
 export async function runScheduleSweep(

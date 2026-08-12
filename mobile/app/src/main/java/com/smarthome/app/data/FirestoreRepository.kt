@@ -5,6 +5,7 @@ import com.google.firebase.firestore.FirebaseFirestoreException
 import com.smarthome.app.data.dto.Alert
 import com.smarthome.app.data.dto.Device
 import com.smarthome.app.data.dto.DeviceStatus
+import com.smarthome.app.data.dto.DeviceSchedule
 import com.smarthome.app.data.dto.Floor
 import com.smarthome.app.data.dto.SwitchEntry
 import com.smarthome.app.data.dto.UsageEvent
@@ -26,6 +27,15 @@ fun switchesPayload(
     targetId: String,
     newStatus: DeviceStatus
 ): List<SwitchEntry> = switches.map { if (it.id == targetId) it.copy(status = newStatus) else it }
+
+fun aggregateSwitchStatus(switches: List<SwitchEntry>): DeviceStatus =
+    if (switches.any { it.status == DeviceStatus.ON }) DeviceStatus.ON else DeviceStatus.OFF
+
+fun safetyLimitPayload(maxOnDurationSec: Long): Map<String, Any?> =
+    mapOf("maxOnDurationSec" to maxOnDurationSec)
+
+fun schedulePayload(schedule: DeviceSchedule): Map<String, Any?> =
+    mapOf("schedule" to schedule.toMap())
 
 object FirestoreRepository {
 
@@ -97,7 +107,12 @@ object FirestoreRepository {
     ) {
         val updated = switchesPayload(currentSwitches, targetSwitchId, newStatus)
         devicesRef(floorId).document(deviceId)
-            .update("switches", updated.map { it.toMap() }).await()
+            .update(
+                mapOf(
+                    "switches" to updated.map { it.toMap() },
+                    "status" to aggregateSwitchStatus(updated).wire
+                )
+            ).await()
         appendUsageLog(deviceId, floorId, if (newStatus == DeviceStatus.ON) UsageEvent.ON else UsageEvent.OFF)
     }
 
@@ -105,6 +120,14 @@ object FirestoreRepository {
         val payload = safetyTogglePayload(turningOn, System.currentTimeMillis())
         devicesRef(floorId).document(deviceId).update(payload).await()
         appendUsageLog(deviceId, floorId, if (turningOn) UsageEvent.ON else UsageEvent.OFF)
+    }
+
+    suspend fun updateSafetyLimit(floorId: String, deviceId: String, maxOnDurationSec: Long) {
+        devicesRef(floorId).document(deviceId).update(safetyLimitPayload(maxOnDurationSec)).await()
+    }
+
+    suspend fun updateDeviceSchedule(floorId: String, deviceId: String, schedule: DeviceSchedule) {
+        devicesRef(floorId).document(deviceId).update(schedulePayload(schedule)).await()
     }
 
     suspend fun appendUsageLog(deviceId: String, floorId: String, event: UsageEvent) {

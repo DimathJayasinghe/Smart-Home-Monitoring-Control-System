@@ -26,6 +26,12 @@ describe('computeCutoffs', () => {
     expect(results[0].alert.deviceId).toBe('d1');
   });
 
+  it('flags a safety device exactly at its max on-duration', () => {
+    const now = 120_000;
+    const devices = [baseDevice({ turnedOnAt: 0, maxOnDurationSec: 120 })];
+    expect(computeCutoffs(devices, now)).toHaveLength(1);
+  });
+
   it('does not flag a device still within its max on-duration', () => {
     const now = 60_000; // 60s after turnedOnAt=0, limit is 120s
     const devices = [baseDevice({ turnedOnAt: 0, maxOnDurationSec: 120 })];

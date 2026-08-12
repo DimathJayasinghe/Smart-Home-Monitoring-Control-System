@@ -20,6 +20,26 @@ cleanup() {
 }
 trap cleanup EXIT INT TERM
 
+port_in_use() {
+  local port="$1"
+  (echo >"/dev/tcp/127.0.0.1/$port") >/dev/null 2>&1
+}
+
+require_port_free() {
+  local port="$1"
+  local name="$2"
+  if port_in_use "$port"; then
+    echo "ERROR: $name port $port is already in use."
+    echo "Stop the existing dev stack first (Ctrl+C in its terminal), then run ./dev.sh again."
+    exit 1
+  fi
+}
+
+require_port_free 4000 "Firebase Emulator UI"
+require_port_free 5001 "Functions emulator"
+require_port_free 8080 "Firestore emulator"
+require_port_free 5173 "Web simulator"
+
 echo "==> Building functions"
 (cd "$ROOT/functions" && npm run build --silent)
 
@@ -33,8 +53,12 @@ until curl -s -o /dev/null "http://localhost:8080"; do sleep 1; done
 echo "==> Seeding demo data"
 (cd "$ROOT" && npm run seed --silent)
 
+echo "==> Starting local automation worker (safety cutoffs + schedules)"
+(cd "$ROOT" && npx ts-node scripts/localAutomation.ts) &
+PIDS+=($!)
+
 echo "==> Starting web simulator (http://localhost:5173)"
-(cd "$ROOT/simulator" && npm run dev -- --host) &
+(cd "$ROOT/simulator" && npm run dev -- --host --strictPort) &
 PIDS+=($!)
 
 if [ -x "$ADB" ] && "$ADB" devices | grep -qw device; then

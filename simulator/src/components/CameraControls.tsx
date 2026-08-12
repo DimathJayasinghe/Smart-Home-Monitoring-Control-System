@@ -6,17 +6,31 @@ const CYCLE_MS = 4000;
 
 export function CameraControls({ floorId, device }: { floorId: string; device: Device }) {
   const total = device.snapshotUrls?.length ?? 0;
-  const currentIndex = device.currentSnapshotIndex;
+  const currentIndex =
+    device.currentSnapshotIndex === undefined || total === 0
+      ? undefined
+      : Math.min(Math.max(device.currentSnapshotIndex, 0), total - 1);
+  const isLive = device.status === 'ON';
 
   useEffect(() => {
-    if (total <= 1 || currentIndex === undefined) return;
+    if (!isLive || total <= 1 || currentIndex === undefined) return;
     const timer = setTimeout(() => {
       cycleSnapshot(floorId, device.id, currentIndex, total);
     }, CYCLE_MS);
     return () => clearTimeout(timer);
-  }, [floorId, device.id, currentIndex, total]);
+  }, [floorId, device.id, currentIndex, total, isLive]);
 
   if (!device.snapshotUrls || currentIndex === undefined) return null;
+
+  if (!isLive) {
+    return (
+      <div className="camera-feed camera-feed-off">
+        <div className="camera-feed-frame camera-feed-placeholder">
+          <span>{device.status === 'OFF' ? 'CAMERA OFF' : device.status}</span>
+        </div>
+      </div>
+    );
+  }
 
   const currentUrl = device.snapshotUrls[currentIndex];
 

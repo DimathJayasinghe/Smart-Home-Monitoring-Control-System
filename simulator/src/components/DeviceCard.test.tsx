@@ -9,6 +9,7 @@ vi.mock('../lib/deviceWrites');
 
 describe('DeviceCard', () => {
   beforeEach(() => {
+    vi.clearAllMocks();
     vi.mocked(deviceWrites.updateDeviceStatus).mockResolvedValue(undefined);
   });
 
@@ -25,6 +26,25 @@ describe('DeviceCard', () => {
     render(<DeviceCard floorId="floor-1" device={outlet} />);
     await user.click(screen.getByRole('button', { name: 'ON' }));
     expect(deviceWrites.updateDeviceStatus).toHaveBeenCalledWith('floor-1', 'dev-1', outlet, 'ON');
+  });
+
+  it('does not write when the currently active status button is clicked', async () => {
+    const user = userEvent.setup();
+    render(<DeviceCard floorId="floor-1" device={outlet} />);
+
+    await user.click(screen.getByRole('button', { name: 'OFF' }));
+
+    expect(deviceWrites.updateDeviceStatus).not.toHaveBeenCalled();
+  });
+
+  it('shows an inline write error when a status update fails', async () => {
+    const user = userEvent.setup();
+    vi.mocked(deviceWrites.updateDeviceStatus).mockRejectedValueOnce(new Error('permission denied'));
+
+    render(<DeviceCard floorId="floor-1" device={outlet} />);
+    await user.click(screen.getByRole('button', { name: 'ON' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Update failed: permission denied');
   });
 
   it('renders all four generic status buttons', () => {

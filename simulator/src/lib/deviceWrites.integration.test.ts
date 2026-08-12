@@ -76,6 +76,23 @@ describe('deviceWrites', () => {
     const updated = snap.data()?.switches as SwitchState[];
     expect(updated.find((s) => s.id === 'sw1')?.status).toBe('OFF');
     expect(updated.find((s) => s.id === 'sw2')?.status).toBe('ON');
+    expect(snap.data()?.status).toBe('ON');
+  });
+
+  it('toggleSwitch turns the parent multiswitch OFF when all sub-switches are OFF', async () => {
+    const ref = deviceRef('multiswitch-test');
+    const switches: SwitchState[] = [
+      { id: 'sw1', label: 'Ceiling Light', status: 'OFF' },
+      { id: 'sw2', label: 'Fan', status: 'ON' },
+    ];
+    await setDoc(ref, { type: 'multiswitch', name: 'Test Gang Box', row: 0, col: 0, status: 'ON', switches });
+
+    await toggleSwitch(FLOOR_ID, 'multiswitch-test', switches, 'sw2');
+
+    const snap = await getDoc(ref);
+    const updated = snap.data()?.switches as SwitchState[];
+    expect(updated.every((s) => s.status === 'OFF')).toBe(true);
+    expect(snap.data()?.status).toBe('OFF');
   });
 
   it('cycleSnapshot wraps the index back to 0 at the end', async () => {

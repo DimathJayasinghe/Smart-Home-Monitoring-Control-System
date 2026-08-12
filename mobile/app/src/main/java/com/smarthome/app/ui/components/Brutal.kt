@@ -17,6 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.font.FontWeight
@@ -79,25 +80,27 @@ fun BrutalToggle(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
     onColor: Color,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true
 ) {
     Row(
         modifier = modifier
+            .alpha(if (enabled) 1f else 0.6f)
             .height(IntrinsicSize.Min)
             .border(BrutalBorderWidth, Ink)
             .background(PanelWhite)
     ) {
-        ToggleHalf("ON", selected = checked, selectedColor = onColor, onClick = { onCheckedChange(true) })
+        ToggleHalf("ON", selected = checked, selectedColor = onColor, enabled = enabled, onClick = { onCheckedChange(true) })
         Box(Modifier.width(BrutalBorderWidth).fillMaxHeight().background(Ink))
-        ToggleHalf("OFF", selected = !checked, selectedColor = com.smarthome.app.theme.StatusOff, onClick = { onCheckedChange(false) })
+        ToggleHalf("OFF", selected = !checked, selectedColor = com.smarthome.app.theme.StatusOff, enabled = enabled, onClick = { onCheckedChange(false) })
     }
 }
 
 @Composable
-private fun ToggleHalf(label: String, selected: Boolean, selectedColor: Color, onClick: () -> Unit) {
+private fun ToggleHalf(label: String, selected: Boolean, selectedColor: Color, enabled: Boolean, onClick: () -> Unit) {
     Box(
         modifier = Modifier
-            .clickable(onClick = onClick)
+            .clickable(enabled = enabled, onClick = onClick)
             .background(if (selected) selectedColor else PanelWhite)
             .padding(horizontal = 18.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center

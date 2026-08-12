@@ -1,4 +1,4 @@
-import { computeScheduleActions, runScheduleSweep } from '../scheduleWorker';
+import { computeScheduleActions, currentHHMM, runScheduleSweep } from '../scheduleWorker';
 import { Device } from '../types';
 
 const bulb = (overrides: Partial<Device>): Device => ({
@@ -55,6 +55,13 @@ describe('computeScheduleActions', () => {
     const noSchedule = bulb({ schedule: undefined });
     const disabled = bulb({ schedule: { startTime: '18:00', endTime: '23:00', enabled: false } });
     expect(computeScheduleActions([noSchedule, disabled], '19:00')).toHaveLength(0);
+  });
+});
+
+describe('currentHHMM', () => {
+  it('formats scheduler time in the project timezone instead of UTC', () => {
+    const utcDate = new Date('2026-01-01T18:45:00.000Z');
+    expect(currentHHMM(utcDate)).toBe('00:15');
   });
 });
 

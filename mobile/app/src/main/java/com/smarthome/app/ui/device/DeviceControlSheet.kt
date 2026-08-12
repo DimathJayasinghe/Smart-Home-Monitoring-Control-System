@@ -54,7 +54,7 @@ fun DeviceControlSheet(device: Device, floorId: String, onDismiss: () -> Unit) {
             DeviceType.OUTLET -> OutletControl(liveDevice, floorId)
             DeviceType.MULTISWITCH -> MultiSwitchControl(liveDevice, floorId)
             DeviceType.SAFETY -> SafetyControl(liveDevice, floorId)
-            DeviceType.CAMERA -> CameraControl(liveDevice)
+            DeviceType.CAMERA -> CameraControl(liveDevice, floorId)
         }
     }
 }
